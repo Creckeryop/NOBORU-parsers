@@ -28,7 +28,9 @@ local function downloadContent(link)
 			Link = link,
 			Table = file,
 			Index = "string",
-			Header1 = "Referer: " .. MangaHubRU.Link
+			Header1 = "Referer: " .. MangaHubRU.Link,
+			Header2 = "Accept-Language: ru-RU,ru;q=0.9,en;q=0.8",
+			Cookie = "confirm_age=1"
 		}
 	)
 	while Threads.check(file) do
@@ -40,8 +42,13 @@ end
 function MangaHubRU:getManga(link, dt)
 	local content = downloadContent(link)
 	dt.NoPages = true
-	for Link, ImageLink, Name in content:gmatch('<a href="/([^"]-)" class="d%-block rounded fast%-view%-layer"[^>]*>.-data%-background%-image="([^"]-)"></div>.-<a class="fw%-medium[^>]->%s*(.-)%s*</a>') do
-		dt[#dt + 1] = CreateManga(stringify(Name), Link, self.Link .. ImageLink:gsub("%%", "%%%%"), self.ID, self.Link .. "/" .. Link)
+	for Link, ImageLink, Name in content:gmatch(
+		'<a href="/(title/[^"/]+)"[^>]*>.-<img[^>]-src="([^"]+)"[^>]-alt="([^"]*)"'
+	) do
+		if ImageLink:match("^https?://") == nil then
+			ImageLink = self.Link .. ImageLink
+		end
+		dt[#dt + 1] = CreateManga(stringify(Name), Link, ImageLink:gsub("%%", "%%%%"), self.ID, self.Link .. "/" .. Link)
 		dt.NoPages = false
 		coroutine.yield(false)
 	end
@@ -56,13 +63,15 @@ function MangaHubRU:getLatestManga(page, dt)
 end
 
 function MangaHubRU:searchManga(search, page, dt)
-	self:getManga(self.Link .. "/search/manga?filter%5Bsort%5D=score&query=" .. search .. "&filter%5Bquery%5D=" .. search .. "&filter%5Btypes%5D%5Bexcludes%5D=&filter%5Bgenres%5D%5Bexcludes%5D=&filter%5Bstatus%5D%5Bexcludes%5D=&filter%5Bcountry%5D%5Bexcludes%5D=&page=" .. page, dt)
+	self:getManga(self.Link .. "/search?query=" .. search .. "&page=" .. page, dt)
 end
 
 function MangaHubRU:getChapters(manga, dt)
-	local content = downloadContent(self.Link .. "/" .. manga.Link:gsub("title/", "chapters/")) or ""
+	local content = downloadContent(self.Link .. "/" .. manga.Link .. "/chapters") or ""
 	local t = {}
-	for Link, Name in content:gmatch('href="/read/([^"]-)">%s*<span class="text%-truncate">%s*([^<]*)%s*</span>') do
+	for Link, Name in content:gmatch(
+		'href="/read/([^"]+)"[^>]*>%s*<span class="text%-truncate">%s*([^<]*)'
+	) do
 		t[#t + 1] = {
 			Name = stringify(Name:gsub("[\t\n ]+", " ")),
 			Link = Link,
@@ -77,10 +86,13 @@ end
 
 function MangaHubRU:prepareChapter(chapter, dt)
 	local content = downloadContent(self.Link .. "/read/" .. chapter.Link)
-	for Link in content:gmatch("src&quot;:&quot;[\\/]*([^&]-)&quot;") do
+	for Link in content:gmatch('reader%-viewer%-img[^>]-%ssrc="([^"]+)"') do
+		if Link:match("^//") then
+			Link = "https:" .. Link
+		end
 		dt[#dt + 1] = {
-			Link = "https://" .. Link:gsub("\\/", "/"):gsub("%%", "%%%%"),
-			Header1 = "Referer:" .. self.Link
+			Link = Link:gsub("%%", "%%%%"),
+			Header1 = "Referer: " .. self.Link
 		}
 	end
 end
