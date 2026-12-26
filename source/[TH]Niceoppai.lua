@@ -35,8 +35,10 @@ end
 function NiceOppai:getManga(link, dt)
     local content = downloadContent(link)
     dt.NoPages = true
-    for Link, ImageLink, Name in content:gmatch('"cvr">.-href="[^"]-/([^/"]-)/"><img src="([^"]-)" alt="([^"]-)"') do
-        dt[#dt + 1] = CreateManga(stringify(Name), Link, ImageLink, self.ID, self.Link .. "/" .. Link .. "/")
+    for Link, ImageLink, Name in content:gmatch(
+        'class="fcard panel">%s*<div class="cover">%s*<a href="[^"]-/([^/"]+)/"[^>]*></a>%s*<img[^>]-src="([^"]+)" alt="([^"]+)"'
+    ) do
+        dt[#dt + 1] = CreateManga(stringify(Name), Link, ImageLink:gsub(" ", "%%20"), self.ID, self.Link .. "/" .. Link .. "/")
         dt.NoPages = false
         coroutine.yield(false)
     end
@@ -65,8 +67,16 @@ function NiceOppai:getChapters(manga, dt)
         local content = downloadContent(self.Link .. "/" .. manga.Link .. "/chapter-list/" .. k .. "/")
         k = k + 1
         local gobreak = true
-        for Link, Name in content:gmatch('"lst" href="[^"]-/([^/"]-)/".-"val">([^<]-)</b>') do
+        for Link, Num, Name in content:gmatch(
+            'class="chrow" href="[^"]-/([^/"]+)/"[^>]*>%s*<div class="chrow__n">%s*#?([^<]-)%s*</div>%s*<div class="chrow__t">%s*(.-)%s*</div>'
+        ) do
             gobreak = false
+            Name = Name:gsub('<span class="chip[^>]->[^<]-</span>', ""):gsub("<[^>]->", ""):gsub("%s+", " "):gsub("^%s+", ""):gsub("%s+$", "")
+            if Name ~= "" then
+                Name = "#" .. Num .. " " .. Name
+            else
+                Name = "#" .. Num
+            end
             t[#t + 1] = {
                 Name = stringify(Name),
                 Link = Link,
