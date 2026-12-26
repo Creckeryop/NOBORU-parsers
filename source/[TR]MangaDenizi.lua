@@ -1,5 +1,8 @@
 MangaDenizi = Parser:new("MangaDenizi", "https://mangadenizi.net", "TUR", "MANGADENIZI", 3)
 
+---Reason: new site uses JS canvas-scrambled reader images
+MangaDenizi.Disabled = true
+
 MangaDenizi.Letters = {"#", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"}
 
 local function stringify(string)
