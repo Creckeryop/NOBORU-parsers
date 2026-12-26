@@ -1,4 +1,4 @@
-MangaTown = Parser:new("MangaTown", "https://www.mangatown.com", "ENG", "MANGATOWNEN", 4)
+MangaTown = Parser:new("MangaTown", "https://www.mangatown.com", "ENG", "MANGATOWNEN", 5)
 
 MangaTown.Filters = {
 	{
@@ -177,6 +177,25 @@ function MangaTown:getManga(link, dt)
 	end
 end
 
+function MangaTown:getSearchManga(link, dt)
+	local content = downloadContent(link)
+	dt.NoPages = true
+	for Link, Name, ImageLink in content:gmatch(
+		'<a class="manga_cover" href="([^"]-)" title="([^"]-)"%s*>%s*<img src="([^"]-)"'
+	) do
+		ImageLink = ImageLink:gsub("^http://", "https://")
+		dt[#dt + 1] = CreateManga(
+			stringify(Name),
+			Link,
+			{ Link = ImageLink, Header1 = "Referer: https://www.mangatown.com" },
+			self.ID,
+			self.Link .. Link
+		)
+		dt.NoPages = false
+		coroutine.yield(false)
+	end
+end
+
 function MangaTown:getPopularManga(page, dt)
 	self:getManga(self.Link .. "/hot/" .. page .. ".htm", dt)
 end
@@ -215,7 +234,7 @@ function MangaTown:searchManga(search, page, dt, tags)
 			query = query .. "&" .. "is_completed=" .. self.Completed[isCompleted]
 		end
 	end
-	self:getManga(self.Link .. "/search?" .. query, dt)
+	self:getSearchManga(self.Link .. "/search?" .. query, dt)
 end
 
 function MangaTown:getChapters(manga, dt)
