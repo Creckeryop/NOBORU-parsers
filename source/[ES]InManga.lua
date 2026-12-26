@@ -213,7 +213,10 @@ function InManga:getManga(post, dt)
 	dt.NoPages = true
 	for Link, Name, ImageLink in content:gmatch('href="(/ver/manga/[^"]-)".-</em> (.-)</h4>.-data%-src="([^"]-)"') do
 		local link, id = Link:match("(.+)/(.-)$")
-		local manga = CreateManga(stringify(Name), link, self.Link .. ImageLink, self.ID, self.Link .. Link)
+		if ImageLink:match("^https?://") == nil then
+			ImageLink = self.Link .. ImageLink
+		end
+		local manga = CreateManga(stringify(Name), link, ImageLink, self.ID, self.Link .. Link)
 		if manga then
 			manga.Data = {
 				id = id
@@ -266,8 +269,8 @@ function InManga:getChapters(manga, dt)
 	local description = (downloadContent(self.Link..manga.Link.."/"..manga.Data.id):match('class="panel%-body">(.-)</div>') or ""):gsub("^%s+",""):gsub("%s+$","")
 	dt.Description = stringify(description)
 	local t = {}
-	for Id, Num in content:gmatch('\\"Identification\\":\\"(.-)\\".-Number\\":\\"(.-)\\"') do
-		Num = tonumber(Num) or 0
+	for RawNum, Id in content:gmatch('\\"Number\\":([^,]+),.-\\"Identification\\":\\"([^\\"]+)\\"') do
+		local Num = tonumber(RawNum:gsub("\\", ""):gsub('"', ""):gsub("%s", "")) or 0
 		t[#t + 1] = {
 			Name = Num,
 			Link = Id,
