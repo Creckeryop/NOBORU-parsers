@@ -210,8 +210,7 @@ function MangaReader:getChapters(manga, dt)
 	local description = content:match('<p>([^<]-)</p>') or ""
 	manga.NewImageLink = content:match('src="//([^"]-)" alt')
 	dt.Description = stringify(description)
-	Console.error(manga.NewImageLink)
-	for Link, Name, subName in chapters:gmatch('<i class.-<a href%="/.-(/%S-)">(.-)</a>(.-)</td>') do
+		for Link, Name, subName in chapters:gmatch('<i class.-<a href%="/.-(/%S-)">(.-)</a>(.-)</td>') do
 		dt[#dt + 1] = {
 			Name = stringify(Name .. subName),
 			Link = Link,
