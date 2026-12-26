@@ -191,26 +191,32 @@ end
 function HeavenManga:getManga(post, dt)
 	local content = downloadContent(post)
 	dt.NoPages = true
-	for Name, Link, ImageLink in content:gmatch('"manga%-name">[\n%s]+(.-)[\n%s]+</div>.-href=".-%.com(/[^"]-)".-src=\'([^\']-)\'') do
-		dt[#dt + 1] = CreateManga(stringify(Name), Link, ImageLink, self.ID, self.Link .. Link)
+	for Name, Link, ImageLink in content:gmatch(
+		'class="manga%-name">%s*(.-)%s*</div>%s*<a[^>]-href="[^"]-([/]manga/[^"]+)"[^>]*>%s*<img[^>]-src=[\'"]([^\'"]+)[\'"]'
+	) do
+		dt[#dt + 1] = CreateManga(stringify(Name:gsub("<[^>]->", "")), Link, ImageLink, self.ID, self.Link .. Link)
 		dt.NoPages = false
 		coroutine.yield(false)
 	end
 end
 
 function HeavenManga:getPopularManga(page, dt)
-	self:getManga(self.Link .. "/top?page=" .. page, dt)
+	self:getManga(self.Link .. "/adulto?orderby=views&pages=" .. page, dt)
 end
 
 function HeavenManga:getTagManga(page, dt, tag)
-	self:getManga(self.Link .. tostring(self.Keys[tag]) .. "?page=" .. page, dt)
+	self:getManga(self.Link .. tostring(self.Keys[tag]) .. "?pages=" .. page, dt)
 end
 
 function HeavenManga:searchManga(search, page, dt)
-	local content = downloadContent(self.Link .. "/buscar?query=" .. search)
+	local content = downloadContent(self.Link .. "/buscar?query=" .. search .. "&pages=" .. page)
 	dt.NoPages = true
-	for ImageLink, Link, Name in content:gmatch('item__content">.-src=\'([^\']-)\'.-<a href=".-%.com(/[^"]-)">(.-)</a>') do
-		dt[#dt + 1] = CreateManga(stringify(Name), Link, ImageLink, self.ID, self.Link .. Link, self.Link .. Link)
+	for Link, Name, ImageLink in content:gmatch(
+		'class="tab%-thumb c%-image%-hover">%s*<a href="[^"]-([/]manga/[^"]+)" title="([^"]+)">%s*<img[^>]-data%-src=[\'"]([^\'"]+)[\'"]'
+	) do
+		dt[#dt + 1] = CreateManga(stringify(Name), Link, ImageLink, self.ID, self.Link .. Link)
+		dt.NoPages = false
+		coroutine.yield(false)
 	end
 end
 
@@ -219,14 +225,15 @@ function HeavenManga:getChapters(manga, dt)
 		downloadContent(
 		{
 			Link = self.Link .. manga.Link,
-			Header1 = "X-Requested-With: XMLHttpRequest"
+			Header1 = "X-Requested-With: XMLHttpRequest",
+			Header2 = "Accept: application/json, text/javascript, */*; q=0.01"
 		}
 	)
 	local t = {}
-	for Link, Name in content:gmatch('"slug":"([^"]-)".-<i>%s*([^<]-)%s*<\\/i>') do
+	for Id, Slug in content:gmatch('{"id":(%d+),"slug":"([^"]+)"') do
 		t[#t + 1] = {
-			Name = Name,
-			Link = "/" .. Link,
+			Name = "Capitulo " .. Slug,
+			Link = "/manga/ver/" .. Id,
 			Pages = {},
 			Manga = manga
 		}
@@ -234,8 +241,8 @@ function HeavenManga:getChapters(manga, dt)
 	table.sort(
 		t,
 		function(a, b)
-			local num1 = tonumber(a.Name:match("([0-9.,]*)$") or "")
-			local num2 = tonumber(b.Name:match("([0-9.,]*)$") or "")
+			local num1 = tonumber(a.Name:match("Capitulo ([%d%.]+)") or "")
+			local num2 = tonumber(b.Name:match("Capitulo ([%d%.]+)") or "")
 			if num1 ~= nil and num2 ~= nil then
 				return num1 < num2
 			end
@@ -248,11 +255,9 @@ function HeavenManga:getChapters(manga, dt)
 end
 
 function HeavenManga:prepareChapter(chapter, dt)
-	local content = downloadContent(self.Link .. chapter.Manga.Link .. chapter.Link)
-	local leer = content:match('leer" rel="nofollow" href="[^"]-(/manga/leer/[^"]-)"') or ""
-	content = downloadContent(self.Link .. leer)
-	for Link in content:gmatch('"imgURL":"([^"]-)%s-"') do
-		dt[#dt + 1] = Link
+	local content = downloadContent(self.Link .. chapter.Link)
+	for Link in content:gmatch('"imgURL":%s*"([^"]-)"') do
+		dt[#dt + 1] = Link:gsub("\\/", "/")
 	end
 end
 
