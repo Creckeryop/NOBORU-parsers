@@ -1,5 +1,7 @@
 VerComicsPorno = Parser:new("VerComicsPorno", "https://vercomicsporno.xxx", "ESP", "VERCOMICSPORNOESP", 3)
 
+VerComicsPorno.Disabled = true
+
 VerComicsPorno.NSFW = true
 
 local function stringify(string)
