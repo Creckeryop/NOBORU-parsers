@@ -122,23 +122,40 @@ function WeebCentral:getLatestManga(page, dt)
 	end
 end
 
-function WeebCentral:getChapters(manga, dt)
-	local content = downloadContent(
-		self.Link .. manga.Link .. "/chapter-select?current_chapter=00000000000000000000000000"
-	)
+local function parseChapterList(content)
 	local t = {}
-	for Link, Name in content:gmatch(
-		'<a href="https?://weebcentral%.com/chapters/([^"]+)"[^>]*>%s*([^<]-)%s*</a>'
-	) do
+	for Link, Html in content:gmatch('<a href="[^"]*/chapters/([^"]+)"[^>]*>(.-)</a>') do
+		local Name = Html:match('(Chapter%s*[%d%.%-]+)')
+		if not Name then
+			Name = Html:gsub("<[^>]+>", ""):gsub("%s+", " "):gsub("^%s+", ""):gsub("%s+$", "")
+		end
 		t[#t + 1] = {
 			Name = stringify(Name),
 			Link = Link,
-			Pages = {},
-			Manga = manga
+			Pages = {}
 		}
 	end
+	return t
+end
+
+function WeebCentral:getChapters(manga, dt)
+	local seriesId = manga.Link:match("^/series/([^/]+)") or manga.Link
+	local content = downloadContent(
+		self.Link .. "/series/" .. seriesId .. "/chapter-select?current_chapter=00000000000000000000000000"
+	)
+	local t = parseChapterList(content)
+	if #t == 0 then
+		content = downloadContent(self.Link .. "/series/" .. seriesId .. "/full-chapter-list")
+		t = parseChapterList(content)
+	end
+	if #t == 0 then
+		content = downloadContent(self.Link .. manga.Link)
+		t = parseChapterList(content)
+	end
 	for i = #t, 1, -1 do
-		dt[#dt + 1] = t[i]
+		local chapter = t[i]
+		chapter.Manga = manga
+		dt[#dt + 1] = chapter
 		if (#t - i + 1) % 50 == 0 then
 			coroutine.yield(false)
 		end
