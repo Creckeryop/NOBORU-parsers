@@ -1,7 +1,4 @@
-MangaHub = Parser:new("MangaHub", "https://mangahub.io", "ENG", "MANGAHUBEN", 4)
-
----Cookie jar file changed, can't exploit for now :c
-MangaHub.Disabled = true
+MangaHub = Parser:new("MangaHub", "https://mangahub.io", "ENG", "MANGAHUBEN", 5)
 MangaHub.Filters = {
 	{
 		Name = "Genre",
@@ -202,17 +199,21 @@ function MangaHub:getManga(link, dest_table)
 end
 
 function MangaHub:getLatestManga(page, dest_table)
-	self:getManga(string.format("%s/updates/page/%s", self.Link, page), dest_table)
+	local link = self.Link .. (page == 1 and "/updates" or ("/updates/page/" .. page))
+	self:getManga(link, dest_table)
 end
 
 function MangaHub:getPopularManga(page, dest_table)
-	self:getManga(string.format("%s/popular/page/%s", self.Link, page), dest_table)
+	local link = self.Link .. (page == 1 and "/popular" or ("/popular/page/" .. page))
+	self:getManga(link, dest_table)
 end
 
 function MangaHub:searchManga(search, page, dest_table, tag)
+	local genre = self.Keys[tag and tag["Genre"]] or "all"
 	self:getManga(
-	string.format("%s/search/page/%s?q=%s&order=POPULAR&genre=" .. (self.Keys[tag and tag["Genre"]] or "all"), self.Link,
-		page, search), dest_table)
+		string.format("%s/search?q=%s&page=%s&order=POPULAR&genre=%s", self.Link, search, page, genre),
+		dest_table
+	)
 end
 
 function MangaHub:getChapters(manga, dt)
@@ -220,9 +221,10 @@ function MangaHub:getChapters(manga, dt)
 	local description = content:match('<p class="ZyMp7">([^<]-)</p>') or ""
 	dt.Description = description:gsub("\n+", "\n")
 	local t = {}
-	for Link, Name in content:gmatch('<li.-<a href="([^"]-/chapter.-chapter[^"]-)".-([^>]+)</span>') do
+	for Link, Name in content:gmatch('<a href="([^"]-/chapter/[^"]-)" class="_3pfyN"[^>]*>(.-)</a>') do
+		local name = Name:gsub("<small[^>]->.-</small>", ""):gsub("<[^>]->", ""):gsub("%s+", " "):gsub("^%s+", ""):gsub("%s+$", "")
 		t[#t + 1] = {
-			Name = Name,
+			Name = stringify(name),
 			Link = Link,
 			Pages = {},
 			Manga = manga
@@ -239,11 +241,9 @@ MangaHub.query = [[
 
 function MangaHub:prepareChapter(chapter, dest_table)
 	local content = downloadContent(chapter.Link)
-	local slug, num = chapter.Link:match(".-/chapter/(.-)/chapter%-([^/]+)")
 	local t = dest_table
-	local pages = tonumber(content:match(">1/(%d+)</p>") or "0")
-	for i=1, pages do
-		t[#t + 1] = "https://img.mghubcdn.com/file/imghub/"..slug.."/"..num.."/"..i..".jpg"
+	for Link in content:gmatch('<img src="([^"]+)"[^>]-data%-reader%-page="%d+"') do
+		t[#t + 1] = Link:gsub("%%", "%%%%")
 	end
 end
 
