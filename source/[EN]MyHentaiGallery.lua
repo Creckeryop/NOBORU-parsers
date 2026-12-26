@@ -1,4 +1,4 @@
-MyHentaiGallery = Parser:new("MyHentaiGallery", "https://myhentaigallery.com", "ENG", "MYHENTAIGALLERYEN", 1)
+MyHentaiGallery = Parser:new("MyHentaiGallery", "https://myhentaigallery.com", "ENG", "MYHENTAIGALLERYEN", 2)
 
 MyHentaiGallery.NSFW = true
 MyHentaiGallery.Tags = {
@@ -191,23 +191,40 @@ end
 function MyHentaiGallery:getManga(link, dt)
 	local content = downloadContent(link)
 	dt.NoPages = true
-	for Link, ImageLink, Name in content:gmatch('gallery/thumbnails/([^"]-)".-src="([^"]-)".-comic%-name">(.-)</h2>') do
-		dt[#dt + 1] = CreateManga(stringify(Name), Link, ImageLink:gsub("%%", "%%%%"):gsub(" ", "%%%%20"), self.ID, self.Link .. "/gallery/thumbnails/" .. Link)
-		dt.NoPages = false
-		coroutine.yield(false)
+	for Block in content:gmatch('<li class="item">(.-)</li>') do
+		local Link = Block:match('href="(/a/%d+)"')
+		local ImageLink = Block:match('<img[^>]-%ssrc="([^"]+)"')
+		local Name = Block:match('class="comic%-name"[^>]*>([^<]+)<') or Block:match('title="([^"]+)"')
+		if Link and ImageLink and Name then
+			Link = stringify(Link)
+			ImageLink = stringify(ImageLink)
+			dt[#dt + 1] = CreateManga(
+				stringify(Name),
+				Link,
+				ImageLink:gsub("%%", "%%%%"):gsub(" ", "%%%%20"),
+				self.ID,
+				self.Link .. Link
+			)
+			dt.NoPages = false
+			coroutine.yield(false)
+		end
 	end
 end
 
 function MyHentaiGallery:getLatestManga(page, dt)
-	self:getManga(self.Link .. "/gallery/" .. page, dt)
+	local link = page == 1 and (self.Link .. "/") or (self.Link .. "/gpage/" .. page)
+	self:getManga(link, dt)
 end
 
 function MyHentaiGallery:getPopularManga(page, dt)
-	self:getManga(self.Link .. "/gallery/category/2/" .. page, dt)
+	local link = page == 1 and (self.Link .. "/views") or (self.Link .. "/views/" .. page)
+	self:getManga(link, dt)
 end
 
 function MyHentaiGallery:getTagManga(page, dt, tag)
-	self:getManga(self.Link .. "/gallery/category/"..(self.TagValues[tag] or "").."/" .. page, dt)
+	local id = self.TagValues[tag] or ""
+	local link = self.Link .. "/a/category/" .. tostring(id) .. (page > 1 and ("/" .. page) or "")
+	self:getManga(link, dt)
 end
 
 
@@ -225,9 +242,9 @@ function MyHentaiGallery:getChapters(manga, dt)
 end
 
 function MyHentaiGallery:prepareChapter(chapter, dt)
-	local content = downloadContent(self.Link .. "/gallery/thumbnails/" .. chapter.Link)
-	for Link in content:gmatch('comic%-thumb.-src="([^"]-)"') do
-		dt[#dt + 1] = Link:gsub("%%", "%%%%"):gsub(" ", "%%%%20"):gsub("/thumbnail/","/original/")
+	local content = downloadContent(self.Link .. chapter.Link)
+	for Link in content:gmatch('comic%-thumb.-<img[^>]-%ssrc="([^"]+)"') do
+		dt[#dt + 1] = stringify(Link):gsub("%%", "%%%%"):gsub(" ", "%%%%20"):gsub("/thumbnail/", "/original/")
 	end
 end
 
