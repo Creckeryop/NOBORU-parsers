@@ -1,4 +1,5 @@
 SeriManga = Parser:new("SeriManga", "https://serimanga.com", "TUR", "SERIMANGATR", 3)
+SeriManga.Disabled = true --Reason: host is dead
 
 local function stringify(string)
 	return string:gsub(

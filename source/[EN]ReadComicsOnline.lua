@@ -1,5 +1,6 @@
 --https://readcomicsonline.ru/filterList?sortBy=Views&page=1
 ReadComicsOnline = Parser:new("ReadComicsOnline", "https://readcomicsonline.ru", "ENG", "READCONLINEENG", 2)
+ReadComicsOnline.Disabled = true --Reason: Cloudflare protection
 
 local function stringify(string)
 	return string:gsub(

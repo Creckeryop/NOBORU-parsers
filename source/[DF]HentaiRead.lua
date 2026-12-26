@@ -1,4 +1,5 @@
 HentaiRead = Parser:new("HentaiRead", "https://hentairead.com", "DIF", "HENREADDIF", 4)
+HentaiRead.Disabled = true --Reason: Cloudflare protection
 
 HentaiRead.NSFW = true
 

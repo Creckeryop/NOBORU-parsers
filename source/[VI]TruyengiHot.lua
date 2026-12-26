@@ -1,4 +1,5 @@
 TruyengiHot = Parser:new("TruyengiHot", "https://www.truyengihot.vip", "VIE", "TRUYENGIHOTVI", 1)
+TruyengiHot.Disabled = true --Reason: host is dead
 
 local function stringify(string)
 	return string:gsub(

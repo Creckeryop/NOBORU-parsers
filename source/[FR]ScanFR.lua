@@ -1,4 +1,5 @@
 ScanFR = Parser:new("ScanFR", "https://www.scan-fr.org", "FRA", "SCANFRA", 4)
+ScanFR.Disabled = true --Reason: host is parked
 
 local function stringify(string)
 	return string:gsub(

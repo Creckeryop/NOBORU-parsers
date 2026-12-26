@@ -1,4 +1,5 @@
 PhoenixScansPoland = Parser:new("Phoenix Scans", "https://phoenix-scans.pl", "POL", "PHNXSCNSPOL", 2)
+PhoenixScansPoland.Disabled = true --Reason: domain repurposed
 
 local function downloadContent(link)
 	local f = {}

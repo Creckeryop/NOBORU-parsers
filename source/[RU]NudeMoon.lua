@@ -1,4 +1,5 @@
 NudeMoon = Parser:new("Nude-Moon", "https://nude-moon.net", "RUS", "NUDEMOONRU", 5)
+NudeMoon.Disabled = true --Reason: Cloudflare protection
 
 NudeMoon.Filters = {
 	{

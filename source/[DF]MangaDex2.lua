@@ -1,5 +1,6 @@
 if u8c then
     NewMangaDex = Parser:new("MangaDex", "https://mangadex.org", "DIF", "MANGADEXDIF", 2)
+    NewMangaDex.Disabled = true --Reason: Cloudflare protection
 
     NewMangaDex.Filters = {
         {

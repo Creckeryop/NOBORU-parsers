@@ -1,4 +1,5 @@
 HhentaiFR = Parser:new("Histoire d'Hentai", "https://hhentai.fr", "FRA", "HHENFRA", 3)
+HhentaiFR.Disabled = true --Reason: host is dead
 
 HhentaiFR.NSFW = true
 

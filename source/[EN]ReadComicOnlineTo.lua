@@ -1,4 +1,5 @@
 RComicOnlineTo = Parser:new("ReadComicOnline.to", "https://readcomiconline.li", "ENG", "RCOMICONLINETOENG", 3)
+RComicOnlineTo.Disabled = true --Reason: host is dead
 
 local function stringify(string)
 	return string:gsub(

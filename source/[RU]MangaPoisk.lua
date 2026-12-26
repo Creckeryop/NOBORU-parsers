@@ -1,4 +1,5 @@
 MangaPoisk = Parser:new("МангаПоиск", "https://mangapoisk.ru", "RUS", "MANGAPOISK", 3)
+MangaPoisk.Disabled = true --Reason: host is parked
 
 local function stringify(string)
 	return string:gsub(

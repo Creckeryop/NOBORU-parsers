@@ -98,6 +98,7 @@ function MangaChan:loadChapterPage(link, dt)
 end
 
 YaoiChan = MangaChan:new("Яой-Тян!", "https://v8.yaoi-chan.me", "RUS", "YAOICHANRU", 3)
+YaoiChan.Disabled = true --Reason: mirror is dead
 YaoiChan.NSFW = true
 
 function YaoiChan:getPopularManga(page, dt)
@@ -106,6 +107,7 @@ function YaoiChan:getPopularManga(page, dt)
 end
 
 HentaiChan = MangaChan:new("Хентай-Тян!", "https://x2.h-chan.me", "RUS", "HENTAICHANRU", 6)
+HentaiChan.Disabled = true --Reason: site is under maintenance
 
 HentaiChan.NSFW = true
 

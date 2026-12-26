@@ -2,6 +2,7 @@
 Covers Are Unavailable due GZIP encoding
 ]]
 Desu = Parser:new("Desu", "https://desu.store", "RUS", "DESURU", 8)
+Desu.Disabled = true --Reason: host is parked
 
 Desu.Filters = {
 	{

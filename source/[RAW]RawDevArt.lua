@@ -1,4 +1,5 @@
 RawDevArt = Parser:new("RawDevArt", "https://rawdevart.com", "RAW", "RAWDEVARTJP", 5)
+RawDevArt.Disabled = true --Reason: host is parked
 
 RawDevArt.Filters = {
 	{

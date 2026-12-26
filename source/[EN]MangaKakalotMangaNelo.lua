@@ -1,4 +1,5 @@
 MangaKakalot = Parser:new("MangaKakalot", "https://mangakakalot.com", "ENG", "MANGAKAKALOT", 3)
+MangaKakalot.Disabled = true --Reason: host is dead
 
 local Patterns = {
 	["https://manganelo.tv"] = {"a%-h", 'class="container%-chapter%-reader">(.-)$', "manga"},
@@ -125,6 +126,7 @@ function MangaKakalot:loadChapterPage(link, dt)
 end
 
 MangaNelo = MangaKakalot:new("MangaNelo", "https://manganelo.tv", "ENG", "MANGANELO", 3)
+MangaNelo.Disabled = true --Reason: JavaScript check
 
 function MangaNelo:getManga(link, page, dt)
 	local content = downloadContent(link .. page)

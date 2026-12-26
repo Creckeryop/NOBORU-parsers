@@ -5,6 +5,7 @@
 --]]
 
 SenManga = Parser:new("SenManga", "https://raw.senmanga.com", "JAP", "SENGMANGAJAP", 3)
+SenManga.Disabled = true --Reason: site moved to senmanga.com
 
 SenManga.Filters = {
 	{

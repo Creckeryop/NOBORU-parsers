@@ -1,4 +1,5 @@
 XoXoComics = Parser:new("XoXoComics", "https://www.xoxocomics.com", "ENG", "XOXOCEN", 4)
+XoXoComics.Disabled = true --Reason: host is parked
 
 local function stringify(string)
 	return string:gsub(

@@ -1,4 +1,5 @@
 NineHentai = Parser:new("NineHentai", "https://9hentai.to", "DIF", "NINEHENTAIEN", 7)
+NineHentai.Disabled = true --Reason: host is dead
 
 NineHentai.NSFW = true
 

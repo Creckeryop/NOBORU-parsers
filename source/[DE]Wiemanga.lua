@@ -1,4 +1,5 @@
 WIEManga = Parser:new("Wie Manga!", "https://www.wiemanga.com", "DEU", "WIEMANGADE", 2)
+WIEManga.Disabled = true --Reason: host is dead
 
 local function stringify(string)
 	if u8c then

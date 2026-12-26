@@ -1,5 +1,6 @@
 if Settings.Version > 0.35 then
 	ESNineManga = Parser:new("NineManga Español", "http://es.ninemanga.com", "ESP", "NINEMANGASPA", 6)
+	ESNineManga.Disabled = true --Reason: host is dead
 
 	ESNineManga.Filters = {
 		{
@@ -378,6 +379,7 @@ if Settings.Version > 0.35 then
 		dt.Link = (downloadContent(self.Link .. link):match('pic_download" href="([^"]-)"') or ""):gsub("%%", "%%%%") or ""
 	end
 	ENNineManga = ESNineManga:new("NineManga English", "http://ninemanga.com", "ENG", "NINEMANGAENG", 6)
+	ENNineManga.Disabled = true --Reason: host is dead
 
 	ENNineManga.Filters = {
 		{
@@ -526,6 +528,7 @@ if Settings.Version > 0.35 then
 	}
 
 	RUNineManga = ESNineManga:new("NineManga Россия", "http://ru.ninemanga.com", "RUS", "NINEMANGARUS", 6)
+	RUNineManga.Disabled = true --Reason: host is dead
 
 	RUNineManga.Filters = {
 		{
@@ -644,6 +647,7 @@ if Settings.Version > 0.35 then
 	}
 
 	DENineManga = ESNineManga:new("NineManga Deutschland", "http://de.ninemanga.com", "DEU", "NINEMANGAGER", 7)
+	DENineManga.Disabled = true --Reason: host is dead
 	DENineManga.Filters = {
 		{
 			Name = "Genres",
@@ -752,6 +756,7 @@ if Settings.Version > 0.35 then
 		["Yaoi"] = "93"
 	}
 	ITNineManga = ESNineManga:new("NineManga Italy", "http://it.ninemanga.com", "ITA", "NINEMANGAITA", 6)
+	ITNineManga.Disabled = true --Reason: host is dead
 
 	ITNineManga.Filters = {
 		{
@@ -786,6 +791,7 @@ if Settings.Version > 0.35 then
 	}
 
 	BRNineManga = ESNineManga:new("NineManga Brazil", "http://br.ninemanga.com", "BRA", "NINEMANGABRA", 6)
+	BRNineManga.Disabled = true --Reason: host is dead
 
 	BRNineManga.Filters = {
 		{

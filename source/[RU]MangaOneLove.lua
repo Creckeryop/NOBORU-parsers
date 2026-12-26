@@ -1,4 +1,5 @@
 MangaOneLove = Parser:new("MangaOneLove", "https://mangaonelove.ru", "RUS", "MANGAONELOVERU", 3)
+MangaOneLove.Disabled = true --Reason: domain repurposed
 
 local function downloadContent(link)
 	local f = {}

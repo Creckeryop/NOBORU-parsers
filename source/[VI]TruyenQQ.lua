@@ -1,5 +1,6 @@
 if Settings.Version > 0.35 then
 	TruyenQQ = Parser:new("TruyenQQ", "http://truyenqqpro.com", "VIE", "TRUYENQQVIE", 5)
+	TruyenQQ.Disabled = true --Reason: JavaScript check
 
 	local function stringify(string)
 		return string:gsub(

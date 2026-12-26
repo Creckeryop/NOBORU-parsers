@@ -1,4 +1,5 @@
 Onma = Parser:new("Onma", "https://onma.top", "ARA", "ONMAARA", 2)
+Onma.Disabled = true --Reason: host is dead
 
 Onma.Tags = {
     "أكشن",

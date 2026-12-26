@@ -132,13 +132,13 @@ MangaEdenEn.Disabled = true
 MangaEdenEn.API = "/api/list/0/"
 
 PervEdenIt = MangaEdenIt:new("PervEden Italy", "http://www.perveden.com", "ITA", "PVEDENITA")
-PervEdenIt.Disabled = false
+PervEdenIt.Disabled = true --Reason: host is parked
 
 PervEdenIt.Site = "perveden"
 PervEdenIt.NSFW = true
 
 PervEdenEn = MangaEdenEn:new("PervEden English", "http://www.perveden.com", "ENG", "PVEDENENG")
-PervEdenEn.Disabled = false
+PervEdenEn.Disabled = true --Reason: host is parked
 
 PervEdenEn.Site = "perveden"
 PervEdenEn.NSFW = true

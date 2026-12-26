@@ -1,4 +1,5 @@
 ReadmToday = Parser:new("Readm", "https://readm.today", "ENG", "READMTODAYENG", 1)
+ReadmToday.Disabled = true --Reason: host is parked
 
 ReadmToday.Tags = {
 	"Action",

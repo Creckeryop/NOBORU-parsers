@@ -1,4 +1,5 @@
 UnionMangas = Parser:new("UnionMangas", "https://unionmangas.top", "PRT", "UNIONMANGASPT", 3)
+UnionMangas.Disabled = true --Reason: host is parked
 
 local function stringify(string)
 	return string:gsub(

@@ -1,4 +1,5 @@
 MangaLibros = Parser:new("MangaLibros", "http://mangalibros.com", "ESP", "MANGALIBROSESP", 1)
+MangaLibros.Disabled = true --Reason: host is dead
 
 local function stringify(string)
 	return string:gsub(
