@@ -1,4 +1,4 @@
-nhentai = Parser:new("nhentai", "https://nhentai.to", "DIF", "NHENTAI", 4)
+nhentai = Parser:new("nhentai", "https://nhentai.to", "DIF", "NHENTAI", 5)
 
 nhentai.NSFW = true
 
@@ -25,7 +25,9 @@ local function downloadContent(link)
 			Type = "StringRequest",
 			Link = link,
 			Table = f,
-			Index = "text"
+			Index = "text",
+			Cookie = "age_ok=1",
+			Header1 = "Accept-Language: en-US,en;q=0.9"
 		}
 	)
 	while Threads.check(f) do
@@ -37,18 +39,20 @@ end
 function nhentai:getManga(link, dt)
 	local content = downloadContent(link)
 	dt.NoPages = true
-	for Link, ImageLink, Name in content:gmatch('class="gallery".-href="(%S-)".-data%-src="(%S-)".->([^<]-)</div>') do
-		if ImageLink:match("^http") == nil then
-			ImageLink = "https://cdn.nload.xyz" .. ImageLink
+	for Block in content:gmatch('<div class="gallery"[^>]*>(.-)</a>%s*</div>') do
+		local Link = Block:match('href="(/g/[^"]+)"')
+		local ImageLink = Block:match('data%-src="([^"]+)"') or Block:match('src="([^"]+)"')
+		local Name = Block:match('<div class="caption">(.-)</div>') or Block:match('alt="([^"]+)"')
+		if Link and ImageLink and Name then
+			dt[#dt + 1] = CreateManga(stringify(Name:gsub("<[^>]->", "")), Link, ImageLink, self.ID, self.Link .. Link)
+			dt.NoPages = false
+			coroutine.yield(false)
 		end
-		dt[#dt + 1] = CreateManga(stringify(Name), Link, ImageLink, self.ID, self.Link .. Link)
-		dt.NoPages = false
-		coroutine.yield(false)
 	end
 end
 
 function nhentai:getPopularManga(page, dt)
-	self:getManga(self.Link .. "/?page=" .. page, dt)
+	self:getManga(self.Link .. "/go?page=" .. page, dt)
 end
 
 function nhentai:searchManga(search, page, dt)
@@ -66,11 +70,17 @@ end
 
 function nhentai:prepareChapter(chapter, dt)
 	local content = downloadContent(self.Link .. chapter.Link)
-	for link in content:gmatch('class="gallerythumb".-href="(%S-)"') do
-		dt[#dt + 1] = self.Link .. link
+	for Tag in content:gmatch('<a[^>]-class="gallerythumb"[^>]->') do
+		local Link = Tag:match('href="([^"]+)"')
+		if Link then
+			dt[#dt + 1] = self.Link .. Link
+		end
 	end
 end
 
 function nhentai:loadChapterPage(link, dt)
-	dt.Link = downloadContent(link):match('image%-container".-src="(%S-)"')
+	local content = downloadContent(link)
+	dt.Link = content:match('<img src="([^"]+)" class="fit%-horizontal"')
+		or content:match('class="fit%-horizontal"[^>]-src="([^"]+)"')
+		or content:match('id="image%-container".-<img src="([^"]+)"')
 end
