@@ -1,6 +1,15 @@
 if Settings.Version > 0.35 then
-	TruyenQQ = Parser:new("TruyenQQ", "http://truyenqqpro.com", "VIE", "TRUYENQQVIE", 5)
-	TruyenQQ.Disabled = true --Reason: JavaScript check
+	TruyenQQ = Parser:new("TruyenQQ", "https://truyenqqko.com", "VIE", "TRUYENQQVIE", 6)
+
+	-- Slug contract (truyenqqko):
+	-- Manga.Link = <slug>-<id> (no leading slash or .html)
+	--   one-piece-128
+	--   van-co-toi-cuong-tong-11262
+	--   onepunch-man-244
+	--   ta-o-toa-tang-trang-thon-phe-linh-hon-tro-thanh-than-24102
+	-- Chapter.Link = <manga-slug>-<id>-chap-<number>
+	--   one-piece-128-chap-1016
+	--   van-co-toi-cuong-tong-11262-chap-581
 
 	local function stringify(string)
 		return string:gsub(
@@ -17,7 +26,15 @@ if Settings.Version > 0.35 then
 		)
 	end
 
-	local cookie
+	local function urlencode(str)
+		return str:gsub(
+			"([^%w%-%._~])",
+			function(c)
+				return string.format("%%%02X", string.byte(c))
+			end
+		)
+	end
+
 	local function downloadContent(link)
 		local file = {}
 		Threads.insertTask(
@@ -27,15 +44,11 @@ if Settings.Version > 0.35 then
 				Link = link,
 				Table = file,
 				Index = "string",
-				Cookie = cookie and (cookie .. "; path=/") or ""
+				Cookie = "visit-read=1"
 			}
 		)
 		while Threads.check(file) do
 			coroutine.yield(false)
-		end
-		if not cookie then
-			cookie = file.string:match('document%.cookie%s-=%s-"(.-)"')
-			return downloadContent(link)
 		end
 		return file.string or ""
 	end
@@ -43,30 +56,31 @@ if Settings.Version > 0.35 then
 	function TruyenQQ:getManga(link, dt)
 		local content = downloadContent(link)
 		local t = dt
-		local done = true
+		t.NoPages = true
 		for ImageLink, Link, Name in content:gmatch('"book_avatar">.-src="([^"]-)".-book_info">.-<a.-href="[^"]-/truyen%-tranh/([^"]-)">([^>]-)</a>') do
 			local manga = CreateManga(stringify(Name), Link, {Link = ImageLink, Header1 = "Referer: " .. link}, self.ID, self.Link .. "/truyen-tranh/" .. Link)
 			if manga then
 				t[#t + 1] = manga
-				done = false
+				t.NoPages = false
 			end
 			coroutine.yield(false)
-		end
-		if done then
-			t.NoPages = true
 		end
 	end
 
 	function TruyenQQ:getPopularManga(page, dt)
-		self:getManga(self.Link .. "/truyen-yeu-thich/trang-" .. page .. ".html", dt)
+		self:getManga(self.Link .. "/truyen-yeu-thich/trang-" .. page, dt)
 	end
 
 	function TruyenQQ:getLatestManga(page, dt)
-		self:getManga(self.Link .. "/truyen-moi-cap-nhat/trang-" .. page .. ".html", dt)
+		self:getManga(self.Link .. "/truyen-moi-cap-nhat/trang-" .. page, dt)
 	end
 
 	function TruyenQQ:searchManga(search, page, dt)
-		self:getManga(self.Link .. "/tim-kiem/trang-" .. page .. ".html?q=" .. search, dt)
+		local link = self.Link .. "/tim-kiem"
+		if page > 1 then
+			link = link .. "/trang-" .. page
+		end
+		self:getManga(link .. "?q=" .. urlencode(search), dt)
 	end
 
 	function TruyenQQ:getChapters(manga, dt)
@@ -76,7 +90,7 @@ if Settings.Version > 0.35 then
 		local t = {}
 		for Link, Name in content:gmatch('chapter%-item">.-<a[^>]-href="[^"]-/truyen%-tranh/([^"]-)">([^>]-)</a>') do
 			t[#t + 1] = {
-				Name = stringify(Name):gsub("%s+", ""),
+				Name = stringify(Name):gsub("%s+", " "):gsub("^%s+", ""):gsub("%s+$", ""),
 				Link = Link,
 				Pages = {},
 				Manga = manga
@@ -90,8 +104,8 @@ if Settings.Version > 0.35 then
 	function TruyenQQ:prepareChapter(chapter, dt)
 		local content = downloadContent(self.Link .. "/truyen-tranh/" .. chapter.Link)
 		local t = dt
-		for Link in content:gmatch('<img class="lazy".-src="([^"]-)"') do
-			t[#t + 1] = Link .. "\n" .. self.Link .. "/truyen-tranh/" .. chapter.Link
+		for Link in content:gmatch('<div id="page_%d+" class="page%-chapter">%s*<img[^>]-%ssrc="([^"]+)"') do
+			t[#t + 1] = stringify(Link) .. "\n" .. self.Link .. "/truyen-tranh/" .. chapter.Link
 		end
 	end
 
