@@ -264,9 +264,9 @@ function ZonaTMO:getMangaList(link, dt)
 	end
 	local pagination = data.pagination
 	if pagination then
-		dt.NoPages = not pagination.has_next
-	elseif added > 0 then
-		dt.NoPages = false
+		dt.NoPages = added == 0 or not pagination.has_next
+	else
+		dt.NoPages = true
 	end
 end
 
