@@ -317,9 +317,9 @@ local function getMangaFromApi(link, dt)
 		end
 	end
 	if page and pages then
-		dt.NoPages = tonumber(page) >= tonumber(pages)
-	elseif #dt > 0 then
-		dt.NoPages = false
+		dt.NoPages = added == 0 or tonumber(page) >= tonumber(pages)
+	else
+		dt.NoPages = true
 	end
 end
 
